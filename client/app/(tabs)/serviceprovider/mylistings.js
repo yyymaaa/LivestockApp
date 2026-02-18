@@ -1,4 +1,3 @@
-//client/app/(tabs)/serviceprovider/mylistings.js
 import React, { useEffect, useState } from 'react';
 import {
   View,
@@ -22,15 +21,15 @@ const MyListings = () => {
   useEffect(() => {
     const fetchListings = async () => {
      const url = `http://192.168.0.100:5000/api/serviceprovider/mylistings/${serviceProviderId}`;
-      console.log('🔍 Fetching listings for user ID:', serviceProviderId);
-      console.log('🌐 API URL:', url);
+      console.log('Fetching listings for user ID:', serviceProviderId);
+      console.log('API URL:', url);
 
       try {
         const res = await fetch(url);
-        console.log('📡 Response status:', res.status);
+        console.log('Response status:', res.status);
         
         const data = await res.json();
-        console.log('📦 Fetched data:', JSON.stringify(data, null, 2));
+        console.log('Fetched data:', JSON.stringify(data, null, 2));
 
         if (Array.isArray(data)) {
           setListings(data);

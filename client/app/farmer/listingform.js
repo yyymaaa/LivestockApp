@@ -1,4 +1,3 @@
-//client/app/farmer/listingform.js
 import React, { useState, useEffect } from 'react';
 import {
   View,

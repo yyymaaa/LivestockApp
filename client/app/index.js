@@ -11,31 +11,29 @@ export default function AppIndex() {
     const checkUser = async () => {
       try {
         const userData = await AsyncStorage.getItem('user');
+        console.log('User from storage:', userData);
 
-        // No user in storage? New user → show role selection screen
         if (!userData) {
           setCheckingStorage(false);
           return;
         }
 
         const user = JSON.parse(userData);
+        console.log('Parsed user object:', user);
 
-        // Incomplete onboarding? Guide them step-by-step
         if (!user.username) {
           setRedirectPath('/register/UserNameScreen');
         } else if (!user.latitude || !user.longitude) {
           setRedirectPath('/register/LocationPermissionScreen');
         } else {
-          // Role-based redirection
-          const role = user.role?.toLowerCase();
-          if (role === 'farmer') {
+          const role = user.role;
+          if (role === 'Farmer') {
             setRedirectPath('/(tabs)/farmer');
-          } else if (role === 'serviceprovider') {
+          } else if (role === 'Livestock Service Provider') {
             setRedirectPath('/(tabs)/serviceprovider');
-          } else if (role === 'buyer' || role === 'productbuyer') {
+          } else if (role === 'Livestock Product Buyer' || role === 'productbuyer') {
             setRedirectPath('/(tabs)/productbuyer');
           } else {
-            // Role unknown? Send to login
             setRedirectPath('/login');
           }
         }
@@ -48,16 +46,8 @@ export default function AppIndex() {
     checkUser();
   }, []);
 
-  // Handle redirection if ready
-  if (redirectPath) {
-    return <Redirect href={redirectPath} />;
-  }
+  if (redirectPath) return <Redirect href={redirectPath} />;
+  if (checkingStorage) return null;
 
-  // While checking storage, don't show anything yet
-  if (checkingStorage) {
-    return null;
-  }
-
-  // New user flow → choose role
   return <UserRoleSelectionScreen />;
 }

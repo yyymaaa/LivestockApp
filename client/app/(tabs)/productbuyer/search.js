@@ -1,4 +1,3 @@
-//client/app/(tabs)/productbuyer/search.js
 import { useState } from 'react';
 import {
   View,

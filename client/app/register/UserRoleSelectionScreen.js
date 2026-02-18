@@ -1,50 +1,50 @@
-import React from 'react';
+import React, { useState } from 'react';
 import {
   SafeAreaView,
   View,
   Text,
   TouchableOpacity,
   ScrollView,
-  StyleSheet
+  StyleSheet,
+  Alert,
 } from 'react-native';
 import { useRouter } from 'expo-router';
 
 import AuthenticationButton from '../../components/AuthenticationButton';
 
-
 const UserRoleSelectionScreen = () => {
   const router = useRouter();
+  const [selectedRole, setSelectedRole] = useState(null);
 
   const options = [
     {
       title: 'Selling Service',
       subtitle: "I'd like to grow, advertise, and offer my services.",
-      action: () =>
-        router.push({
-          pathname: '/register/RegistrationScreen',
-          params: { role: 'Livestock Service Provider' },
-        }),
+      role: 'Livestock Service Provider',
     },
     {
       title: 'Find a Service and Selling products',
       subtitle:
         "I'm looking for a service provider and I want to sell my livestock products.",
-      action: () =>
-        router.push({
-          pathname: '/register/RegistrationScreen',
-          params: { role: 'Farmer' },
-        }),
+      role: 'Farmer',
     },
     {
       title: 'Find livestock products',
       subtitle: "I'm looking for a farmer to supply livestock products.",
-      action: () =>
-        router.push({
-          pathname: '/register/RegistrationScreen',
-          params: { role: 'Livestock Product Buyer' },
-        }),
+      role: 'Livestock Product Buyer',
     },
   ];
+
+  const handleSignUp = () => {
+    if (!selectedRole) {
+      return Alert.alert('Select Role', 'Please select a role to proceed.');
+    }
+
+    router.push({
+      pathname: '/register/RegistrationScreen',
+      params: { role: selectedRole },
+    });
+  };
 
   return (
     <SafeAreaView style={styles.container}>
@@ -52,26 +52,31 @@ const UserRoleSelectionScreen = () => {
         <Text style={styles.promptText}>What best describes you?</Text>
 
         <View style={styles.cardsContainer}>
-          {options.map((opt, idx) => (
-            <TouchableOpacity
-              key={idx}
-              onPress={opt.action}
-              style={styles.card}
-              activeOpacity={0.7}
-            >
-              <Text style={styles.cardTitle}>{opt.title}</Text>
-              <Text style={styles.cardSubtitle}>{opt.subtitle}</Text>
-            </TouchableOpacity>
-          ))}
+          {options.map((opt, idx) => {
+            const isSelected = selectedRole === opt.role;
+            return (
+              <TouchableOpacity
+                key={idx}
+                onPress={() => setSelectedRole(opt.role)}
+                style={[
+                  styles.card,
+                  isSelected && { borderColor: '#29AB87', borderWidth: 2 },
+                ]}
+                activeOpacity={0.7}
+              >
+                <Text style={styles.cardTitle}>{opt.title}</Text>
+                <Text style={styles.cardSubtitle}>{opt.subtitle}</Text>
+              </TouchableOpacity>
+            );
+          })}
         </View>
 
         <View style={styles.bottomContainer}>
-        <AuthenticationButton
-          label="Sign Up"
-          onPress={() => router.push('../register/RegistrationScreen')}
-        />
-      </View>
-
+          <AuthenticationButton
+            label="Sign Up"
+            onPress={handleSignUp}
+          />
+        </View>
       </ScrollView>
     </SafeAreaView>
   );
@@ -121,7 +126,7 @@ const styles = StyleSheet.create({
     color: '#555',
   },
   bottomContainer: {
-  marginBottom: 75, 
+    marginBottom: 75,
   },
 });
 

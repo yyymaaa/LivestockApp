@@ -8,18 +8,17 @@ import {
   StyleSheet,
   Alert,
 } from 'react-native';
-
+import AsyncStorage from '@react-native-async-storage/async-storage';
 import InputField from '../../components/InputField';
 import AuthPasswordTextField from '../../components/AuthPasswordTextField';
 import AuthenticationButton from '../../components/AuthenticationButton';
 import { AuthenticationContext } from '../../contexts/authenticationContext';
-
 import { useRouter, useLocalSearchParams } from 'expo-router';
 import Ionicons from 'react-native-vector-icons/Ionicons';
 
 const RegistrationScreen = () => {
   const router = useRouter();
-  const { role = 'guest' } = useLocalSearchParams(); 
+  const { role = 'guest' } = useLocalSearchParams();
   const { register, isLoading } = useContext(AuthenticationContext);
 
   const [form, setForm] = useState({
@@ -28,6 +27,23 @@ const RegistrationScreen = () => {
     confirmPassword: '',
     role,
   });
+
+  const [emailLocked, setEmailLocked] = useState(false);
+
+  useEffect(() => {
+    const loadRegistrationState = async () => {
+      const registered = await AsyncStorage.getItem('hasRegistered');
+      const storedEmail = await AsyncStorage.getItem('registeredEmail');
+      if (registered === 'true' && storedEmail) {
+        setForm(prev => ({
+          ...prev,
+          email: storedEmail,
+        }));
+        setEmailLocked(true);
+      }
+    };
+    loadRegistrationState();
+  }, []);
 
   const handleChange = (key, value) => {
     setForm(prev => ({ ...prev, [key]: value }));
@@ -46,15 +62,13 @@ const RegistrationScreen = () => {
   const validDomains = ['gmail.com', 'outlook.com', 'yahoo.com'];
   const emailParts = form.email.split('@');
   const emailDomain = emailParts.length === 2 ? emailParts[1].toLowerCase() : '';
-
   const isValidEmail =
-  /\S+@\S+\.\S+/.test(form.email) && validDomains.includes(emailDomain);
-
+    /\S+@\S+\.\S+/.test(form.email) && validDomains.includes(emailDomain);
 
   const handleRegister = async () => {
     if (!form.email && !form.password && !form.confirmPassword) {
-    Alert.alert('Missing Fields', 'Please fill in all the fields.');
-    return;
+      Alert.alert('Missing Fields', 'Please fill in all the fields.');
+      return;
     }
 
     if (!form.email) {
@@ -70,15 +84,13 @@ const RegistrationScreen = () => {
       return;
     }
 
-
     if (!isValidEmail) {
-    Alert.alert(
-    'Invalid Email',
-    'Please use a valid email from: gmail.com, outlook.com, or yahoo.com.'
-    );
-    return;
+      Alert.alert(
+        'Invalid Email',
+        'Please use a valid email from: gmail.com, outlook.com, or yahoo.com.'
+      );
+      return;
     }
-
 
     if (form.password !== form.confirmPassword) {
       Alert.alert('Password Mismatch', 'Passwords do not match.');
@@ -93,10 +105,22 @@ const RegistrationScreen = () => {
       return;
     }
 
+    // Prevent resubmitting with different email
+    const storedEmail = await AsyncStorage.getItem('registeredEmail');
+    if (storedEmail && storedEmail !== form.email) {
+      Alert.alert(
+        'Email Locked',
+        'You already started registration with a different email. Tap "Start Over" below to reset and begin again.'
+      );
+      return;
+    }
+
     try {
       const success = await register(form.email, form.password, form.role);
       if (success) {
-        router.push('../register/UserNameScreen'); 
+        await AsyncStorage.setItem('hasRegistered', 'true');
+        await AsyncStorage.setItem('registeredEmail', form.email);
+        router.push('../register/UsernameScreen');
       } else {
         Alert.alert('Registration Failed', 'Please try again.');
       }
@@ -114,15 +138,29 @@ const RegistrationScreen = () => {
         color={valid ? 'green' : 'red'}
         style={{ marginRight: 8 }}
       />
-      <Text style={[styles.requirementText, { color: valid ? 'green' : 'red' }]}>
-        {text}
-      </Text>
+      <Text style={[styles.requirementText, { color: valid ? 'green' : 'red' }]}>{text}</Text>
     </View>
   );
+
+  const resetRegistration = async () => {
+    await AsyncStorage.multiRemove(['hasRegistered', 'registeredEmail', 'username', 'user']);
+    setForm({ email: '', password: '', confirmPassword: '', role });
+    setEmailLocked(false);
+    Alert.alert('Reset', 'Registration has been reset. You can now start over.');
+  };
 
   return (
     <SafeAreaView style={{ flex: 1, backgroundColor: '#fff' }}>
       <ScrollView contentContainerStyle={styles.container}>
+
+        {/* Back Button */}
+        <TouchableOpacity
+          onPress={() => router.back()}
+          style={{ position: 'absolute', top: 50, left: 20, zIndex: 10 }}
+        >
+          <Ionicons name="arrow-back" size={28} color="#333" />
+        </TouchableOpacity>
+
         <Text style={styles.title}>Create an Account</Text>
         <Text style={styles.subtitle}>Register as a {form.role}</Text>
 
@@ -132,6 +170,7 @@ const RegistrationScreen = () => {
           value={form.email}
           onChangeText={text => handleChange('email', text)}
           keyboardType="email-address"
+          editable={!emailLocked}
         />
 
         <AuthPasswordTextField
@@ -170,6 +209,14 @@ const RegistrationScreen = () => {
             <Text style={styles.loginLink}>Log In</Text>
           </TouchableOpacity>
         </View>
+
+        {/* Start Over Button */}
+        <View style={{ marginTop: 20, alignItems: 'center' }}>
+          <TouchableOpacity onPress={resetRegistration}>
+            <Text style={{ color: '#d9534f', fontWeight: '600' }}>Start Over</Text>
+          </TouchableOpacity>
+        </View>
+
       </ScrollView>
     </SafeAreaView>
   );

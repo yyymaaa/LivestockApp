@@ -1,5 +1,6 @@
 //livestock-backend/server.js
 const express = require('express');
+const app = express();
 const cors = require('cors');
 const path = require('path');
 
@@ -14,7 +15,15 @@ process.on('unhandledRejection', (err) => {
   process.exit(1);
 });
 
+
 const uploadRoute = require('./routes/upload');
+const adminProfileRoutes = require('./routes/admin/profile');
+
+app.use((req, res, next) => {
+  console.log(`${req.method} ${req.originalUrl} - ${new Date().toISOString()}`);
+  next();
+});
+
 
 // Route imports
 let farmerServices, myListings, searchListings, profile;
@@ -41,7 +50,6 @@ try {
   process.exit(1);
 }
 
-const app = express();
 const PORT = process.env.PORT || 5000;
 
 // Middleware
@@ -67,8 +75,25 @@ app.use('/api/productbuyer/profile', productBuyerProfile);
 //Admin Routes 
 app.use('/api/admin/auth', require('./routes/admin/auth'));
 app.use('/api/admin/manage-users', require('./routes/admin/manage-users'));
+app.use('/api/admin/users', require('./routes/admin/manage-users')); // alias for paginated route
+app.use('/api/admin/listings', require('./routes/admin/manageListings'));
 app.use ('/api/admin/logs',require('./routes/admin/logs'))
-app.use('/api/admin/reports', require('./routes/admin/reports')); 
+
+console.log('Registering reports route...');
+try {
+  const reportsRoute = require('./routes/admin/reports');
+  app.use('/api/admin/reports', reportsRoute);
+  console.log('Reports route registered successfully');
+} catch (error) {
+  console.error('Error registering reports route:', error);
+}
+
+app.post('/api/admin/reports-test', (req, res) => {
+  console.log('/api/admin/reports-test HIT');
+  res.json({ message: 'It works!' });
+});
+
+app.use('/api/admin/profile', adminProfileRoutes);
 app.use('/api/admin/dashboardStats', require('./routes/admin/dashboardStats')); 
 
 // Other Routes

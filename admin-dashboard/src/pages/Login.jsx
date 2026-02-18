@@ -1,4 +1,3 @@
-// src/pages/Login.jsx
 import { useState, useContext } from 'react';
 import { AuthContext } from '@context/AuthContext';
 import { BASE_URL } from '../config';
@@ -23,7 +22,12 @@ export default function Login() {
 
     try {
       const res = await axios.post(`${BASE_URL}/admin/auth/login`, formData);
+
       const { token, admin } = res.data;
+      localStorage.setItem('token', token);
+      localStorage.setItem('id', admin.user_id);
+      
+
       login({ token, admin });
       navigate('/dashboard');
     } catch (err) {
@@ -80,7 +84,6 @@ export default function Login() {
   );
 }
 
-// === Inline Styles ===
 const styles = {
   container: {
     minHeight: '100vh',

@@ -1,4 +1,3 @@
-//client/app/(tabs)/farmer/search.js
 import { useState } from 'react';
 import {
   View,
@@ -12,6 +11,8 @@ import {
 import { useRouter } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 
+import Api from '../../../Api/api'
+
 export default function SearchScreen() {
   const router = useRouter();
   const [query, setQuery] = useState('');
@@ -21,36 +22,29 @@ export default function SearchScreen() {
   const [errorMessage, setErrorMessage] = useState('');
 
   const handleSearch = async () => {
-    const trimmedQuery = query.trim();
-    if (!trimmedQuery) return;
+  const trimmedQuery = query.trim();
+  if (!trimmedQuery) return;
 
-    try {
-      setErrorMessage('');
-      const response = await fetch(
-        `http://192.168.0.100:5000/api/farmer/searchlistings?query=${encodeURIComponent(trimmedQuery)}`
-      );
+  try {
+    setErrorMessage('');
+    const data = await Api.get(`/farmer/searchlistings?query=${encodeURIComponent(trimmedQuery)}`);
+    setResults(data);
+    setSearchSubmitted(true);
 
-      if (!response.ok) throw new Error('Server error');
-
-      const data = await response.json();
-      setResults(data);
-      setSearchSubmitted(true);
-
-      // Update recent searches without duplicates
-      setRecentSearches((prev) => {
-        const unique = [trimmedQuery, ...prev.filter((q) => q !== trimmedQuery)];
-        return unique.slice(0, 5);
-      });
-    } catch (error) {
-      console.error('Search fetch error:', error);
-      setErrorMessage('Could not complete search. Check connection or try again.');
-      setResults([]);
-    }
+    setRecentSearches((prev) => {
+      const unique = [trimmedQuery, ...prev.filter((q) => q !== trimmedQuery)];
+      return unique.slice(0, 5);
+    });
+  } catch (error) {
+    console.error('Search fetch error:', error);
+    setErrorMessage('Could not complete search. Check connection or try again.');
+    setResults([]);
+  }
   };
+
 
   return (
     <View style={styles.container}>
-      {/* Top Row: Back + Search Bar */}
       <View style={styles.searchContainer}>
         <TouchableOpacity onPress={() => router.back()}>
           <Ionicons name="arrow-back" size={24} color="black" style={styles.backIcon} />
@@ -78,7 +72,6 @@ export default function SearchScreen() {
         </TouchableOpacity>
       </View>
 
-      {/* Show search results */}
       {searchSubmitted && query ? (
         <View style={styles.resultsContainer}>
           <Text style={styles.sectionTitle}>Search Results</Text>

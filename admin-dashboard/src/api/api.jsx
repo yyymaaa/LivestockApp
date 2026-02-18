@@ -1,4 +1,3 @@
-// src/api/api.jsx
 import axios from 'axios';
 import { BASE_URL } from '../config';
 

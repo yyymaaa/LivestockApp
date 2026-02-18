@@ -11,9 +11,7 @@ const navItems = [
   { label: 'Dashboard', path: '/dashboard', icon: <FiHome /> },
   { label: 'Users', path: '/users', icon: <FiUsers /> },
   { label: 'Listings', path: '/listings', icon: <FiList /> },
-  { label: 'Reports', path: '/reports', icon: <FiAlertCircle /> },
-  { label: 'Notifications', path: '/notifications', icon: <FiBell /> },
-  { label: 'Settings', path: '/settings', icon: <FiSettings /> },
+
 ];
 
 export default function AdminLayout({ children }) {
@@ -30,7 +28,6 @@ export default function AdminLayout({ children }) {
 
   return (
     <div style={theme.container}>
-      {/* Sidebar */}
       <aside style={theme.sidebar}>
         <div style={theme.logoSection}>
           <h1 style={theme.logo}>AgriAdmin</h1>
@@ -58,18 +55,15 @@ export default function AdminLayout({ children }) {
         </button>
       </aside>
 
-      {/* Main */}
       <main style={theme.main}>
         <header style={theme.header}>
           <h2 style={theme.pageTitle}>{getPageTitle(pathname)}</h2>
 
           <div style={theme.headerRight}>
-            {/* Theme Toggle */}
             <button onClick={toggleTheme} style={theme.toggleBtn}>
               {darkMode ? <FiSun /> : <FiMoon />}
             </button>
 
-            {/* Profile */}
             <div style={theme.profileContainer} onClick={handleProfileClick}>
               <div style={theme.profileIcon}>
                 <FiUser />
@@ -92,9 +86,6 @@ export default function AdminLayout({ children }) {
 function getPageTitle(path) {
   if (path.includes('/users')) return 'Manage Users';
   if (path.includes('/listings')) return 'View Listings';
-  if (path.includes('/reports')) return 'Report Management';
-  if (path.includes('/notifications')) return 'Notifications';
-  if (path.includes('/settings')) return 'Settings';
   if (path.includes('/profile')) return 'My Profile';
   return 'Dashboard';
 }

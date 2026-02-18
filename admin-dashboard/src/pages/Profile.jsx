@@ -23,7 +23,6 @@ export default function Profile() {
   const [loading, setLoading] = useState(false);
   const [success, setSuccess] = useState(false);
 
-  // Password update state
   const [passwordData, setPasswordData] = useState({
     current: '',
     newPass: '',
@@ -71,7 +70,7 @@ export default function Profile() {
     setPassError(null);
 
     if (passwordData.newPass !== passwordData.confirm) {
-      setPassError('❌ New passwords do not match.');
+      setPassError('New passwords do not match.');
       return;
     }
 
@@ -81,11 +80,11 @@ export default function Profile() {
         currentPassword: passwordData.current,
         newPassword: passwordData.newPass,
       });
-      setPassMessage('✅ Password updated successfully.');
+      setPassMessage('Password updated successfully.');
       setPasswordData({ current: '', newPass: '', confirm: '' });
     } catch (err) {
       console.error('Password update failed', err);
-      setPassError('❌ Failed to update password. Please check your current password.');
+      setPassError('Failed to update password. Please check your current password.');
     } finally {
       setPassLoading(false);
     }
@@ -139,7 +138,7 @@ export default function Profile() {
               </button>
             )}
             {success && (
-              <p style={styles.successText}>✅ Profile updated successfully</p>
+              <p style={styles.successText}>Profile updated successfully</p>
             )}
           </div>
         </div>

@@ -1,4 +1,3 @@
-// client/app/(tabs)/farmer/mylistings.js
 import React, { useEffect, useState } from 'react';
 import {
   View,
@@ -12,6 +11,8 @@ import {
 import { Ionicons } from '@expo/vector-icons';
 import { useRouter } from 'expo-router';
 
+import Api from '../../../Api/api'
+
 const MyListings = () => {
   const router = useRouter();
   const [listings, setListings] = useState([]);
@@ -20,20 +21,20 @@ const MyListings = () => {
   const farmerId = 3; // Temporary test farmer_id
 
   useEffect(() => {
-    const fetchListings = async () => {
-      try {
-        const res = await fetch(`http://192.168.0.100:5000/api/farmer/mylistings/${farmerId}`);
-        const data = await res.json();
-        setListings(data);
-      } catch (error) {
-        console.error('Failed to fetch listings:', error);
-      } finally {
-        setLoading(false);
-      }
-    };
+  const fetchListings = async () => {
+    try {
+      const data = await Api.get(`/farmer/mylistings/${2}`);
+      setListings(data);
+    } catch (error) {
+      console.error('Failed to fetch listings:', error);
+    } finally {
+      setLoading(false);
+    }
+  };
 
-    fetchListings();
+  fetchListings();
   }, []);
+
 
   const handleAdd = () => {
     router.push('/farmer/listingform');

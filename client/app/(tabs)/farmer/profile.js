@@ -1,4 +1,3 @@
-//client/app/(tabs)/farmer/profile.js
 import React, { useEffect, useState } from 'react';
 import { Ionicons } from '@expo/vector-icons';
 import { useRouter } from 'expo-router';

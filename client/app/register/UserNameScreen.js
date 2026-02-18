@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useContext } from 'react';
+ import React, { useState, useEffect, useContext } from 'react';
 import {
   SafeAreaView,
   View,
@@ -22,7 +22,7 @@ const UsernameScreen = () => {
 
   const {
     checkUsernameAvailability,
-    saveUsernameToBackend,
+    saveUsername,
   } = useContext(AuthenticationContext);
 
   useEffect(() => {
@@ -63,7 +63,7 @@ const UsernameScreen = () => {
       setIsSubmitting(true);
       await AsyncStorage.setItem('username', username);
 
-      const success = await saveUsernameToBackend(username);
+      const success = await saveUsername(username);
       if (success) {
         router.push('../register/LocationPermissionScreen'); 
       } else {
@@ -79,6 +79,11 @@ const UsernameScreen = () => {
 
   return (
     <SafeAreaView style={styles.container}>
+
+      <TouchableOpacity onPress={() => router.back()} style={{ position: 'absolute', top: 50, left: 20, zIndex: 10 }}>
+        <Ionicons name="arrow-back" size={28} color="#333" />
+      </TouchableOpacity>
+
       <Text style={styles.title}>Create a Username</Text>
       <Text style={styles.subtitle}>This will be your public identity.</Text>
 

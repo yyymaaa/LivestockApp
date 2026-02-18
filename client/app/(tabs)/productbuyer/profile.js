@@ -1,4 +1,3 @@
-// client/app/(tabs)/productbuyer/profile.js
 import React, { useEffect, useState } from 'react';
 import { Ionicons } from '@expo/vector-icons';
 import { useRouter } from 'expo-router';
@@ -20,7 +19,7 @@ export default function Profile() {
   const [isEditing, setIsEditing] = useState(false);
   const [editedUser, setEditedUser] = useState({});
 
-  const productBuyerId = 4; // Temporary user_id for Product Buyer
+  const productBuyerId = 4; 
   const router = useRouter();
 
   const handleGoBack = () => router.back();
